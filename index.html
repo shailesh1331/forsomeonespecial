@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#180d29">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hey Jaya, Shailesh made something for you</title>
+<meta name="description" content="A quick quiz, made just for you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #180d29; --rose: #f4a6b8; --apricot: #ffcf9e;
+    --text: #fbf3f6; --muted: rgba(251,243,246,.68); --line: rgba(255,255,255,.14);
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--night); color: var(--text); font-family: var(--sans);
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  }
+  .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .aurora i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; animation: drift 28s ease-in-out infinite alternate; }
+  .aurora i:nth-child(1) { width: 55vmax; height: 55vmax; background: #6a2c91; left: -15vmax; top: -18vmax; }
+  .aurora i:nth-child(2) { width: 45vmax; height: 45vmax; background: #d4547f; right: -14vmax; bottom: -16vmax; animation-delay: -9s; }
+  .aurora i:nth-child(3) { width: 30vmax; height: 30vmax; background: #ff9f7a; left: 40%; top: 55%; opacity: .28; animation-delay: -16s; }
+  @keyframes drift { to { transform: translate(6vmax, 4vmax) scale(1.12); } }
+  #sparks { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+  main {
+    position: relative; z-index: 2; width: 100%; max-width: 600px;
+    background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+    border: 1px solid var(--line); border-radius: 28px;
+    backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow: 0 30px 80px rgba(8,2,20,.55), inset 0 1px 0 rgba(255,255,255,.18);
+    padding: clamp(20px, 5vw, 44px); min-height: 520px; display: flex; flex-direction: column;
+  }
+  .stage { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+  /* Navigation bar */
+  .nav { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; }
+  .nav .sp { flex: 1; }
+  .nb {
+    background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--muted);
+    font: 600 .82rem var(--sans); padding: 8px 13px; border-radius: 999px; cursor: pointer;
+    transition: background .2s, color .2s, opacity .2s; white-space: nowrap;
+  }
+  .nb:hover:not(:disabled) { background: rgba(255,255,255,.13); color: var(--text); }
+  .nb:disabled { opacity: .3; cursor: default; }
+  .nb.warn { background: rgba(244,166,184,.2); color: var(--text); border-color: var(--rose); }
+  @media (max-width: 460px) { .nb .lbl { display: none; } .nb { padding: 8px 12px; } }
+
+  .screen { display: none; }
+  .screen.on { display: block; animation: enter .5s cubic-bezier(.2,.7,.2,1); }
+  .screen.out { animation: leave .24s ease forwards; }
+  @keyframes enter { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } }
+  @keyframes leave { to { opacity: 0; transform: translateY(-12px); } }
+
+  .hello { font-family: var(--serif); font-weight: 300; font-size: clamp(3rem, 13vw, 5rem); line-height: 1.05; letter-spacing: -.02em; }
+  .hw { display: inline-block; animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
+  .hello em.hw { font-style: italic; font-weight: 400; animation-delay: .25s; background: linear-gradient(100deg, var(--rose), var(--apricot)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
+  @keyframes rise { from { opacity: 0; transform: translateY(.4em); } }
+  .wave { display: inline-block; transform-origin: 70% 70%; animation: wave 2.4s ease-in-out 1.2s 2; }
+  @keyframes wave { 0%,60%,100% { transform: rotate(0); } 10%,30% { transform: rotate(16deg); } 20%,40% { transform: rotate(-10deg); } 50% { transform: rotate(8deg); } }
+  .lead { font-family: var(--serif); font-size: clamp(1.25rem, 4.6vw, 1.65rem); font-weight: 300; line-height: 1.35; margin: 22px 0 10px; }
+  .lead b { font-weight: 600; color: var(--apricot); }
+  .sub { color: var(--muted); line-height: 1.65; max-width: 46ch; margin-bottom: 28px; }
+
+  .btn {
+    font: 600 1rem var(--sans); color: #2a1022; border: 0; cursor: pointer; border-radius: 999px;
+    padding: 16px 30px; background: linear-gradient(100deg, var(--rose), var(--apricot));
+    box-shadow: 0 10px 30px rgba(244,166,184,.35); transition: transform .2s, box-shadow .2s, opacity .2s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(244,166,184,.5); }
+  .btn:active:not(:disabled) { transform: scale(.98); }
+  .btn:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
+  .btn.block { width: 100%; }
+  .ghost { display: block; width: 100%; background: none; border: 1px solid var(--line); color: var(--text); font: 600 .95rem var(--sans); padding: 14px; border-radius: 999px; cursor: pointer; margin-top: 12px; transition: background .2s, border-color .2s; }
+  .ghost:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.35); }
+  .link { display: block; margin: 16px auto 0; background: none; border: 0; color: var(--muted); font: 500 .9rem var(--sans); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { color: var(--text); }
+  :focus-visible { outline: 2px solid var(--apricot); outline-offset: 3px; }
+
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .track { flex: 1; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .track div { height: 100%; width: 0; background: linear-gradient(90deg, var(--rose), var(--apricot)); transition: width .5s cubic-bezier(.2,.7,.2,1); }
+  .count { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.5rem, 5.6vw, 2.05rem); line-height: 1.2; letter-spacing: -.01em; margin-bottom: 22px; }
+  .opts { display: grid; gap: 11px; margin-bottom: 14px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer;
+    font: 500 1rem var(--sans); color: var(--text); padding: 15px 18px; border-radius: 16px;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line); transition: background .2s, border-color .2s, transform .2s;
+  }
+  .opt kbd { font: 600 .8rem var(--sans); width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(255,255,255,.09); color: var(--muted); flex: none; transition: all .2s; }
+  .opt:hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.3); transform: translateX(3px); }
+  .opt.sel { background: rgba(244,166,184,.16); border-color: var(--rose); transform: translateX(3px); }
+  .opt.sel kbd { background: var(--rose); color: #2a1022; }
+  .opt.gold { border-color: rgba(255,207,158,.65); box-shadow: 0 0 24px rgba(255,207,158,.22); animation: glow 2s ease-in-out infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 34px rgba(255,207,158,.4); } }
+  .opt.shake { animation: shake .45s; }
+  @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+  .react { min-height: 1.6em; margin-bottom: 18px; font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--apricot); }
+  .react.pop { animation: pop .4s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+  .float { position: fixed; z-index: 5; font-size: 1.7rem; pointer-events: none; animation: rise2 1.3s ease-out forwards; }
+  @keyframes rise2 { to { transform: translateY(-110px) scale(1.4); opacity: 0; } }
+
+  .reading { text-align: center; padding: 30px 0; }
+  .dots { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--rose); animation: bounce 1s infinite ease-in-out; }
+  .dots i:nth-child(2) { animation-delay: .15s; background: var(--apricot); }
+  .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%,80%,100% { transform: scale(.6); opacity: .5; } 40% { transform: scale(1.15); opacity: 1; } }
+  .reading p { font-family: var(--serif); font-size: 1.35rem; font-weight: 300; }
+
+  .result { text-align: center; padding: 4px 0 20px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  .badge { font-size: 3rem; display: inline-block; animation: pop .7s cubic-bezier(.3,1.6,.5,1); }
+  .result small { display: block; color: var(--muted); margin: 8px 0 4px; font-size: .9rem; }
+  .result h2 { margin-bottom: 10px; font-size: clamp(2rem, 8vw, 2.7rem); font-style: italic; background: linear-gradient(100deg, var(--rose), var(--apricot)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .result p { color: var(--muted); line-height: 1.6; max-width: 42ch; margin: 0 auto; }
+  .ask { font-family: var(--serif); font-size: 1.25rem; font-weight: 300; line-height: 1.35; margin-bottom: 8px; }
+
+  .stars { display: flex; justify-content: center; gap: 6px; margin-bottom: 4px; }
+  .star { background: none; border: 0; font-size: 2.5rem; line-height: 1; color: rgba(255,255,255,.22); cursor: pointer; padding: 2px 4px; transition: transform .2s, color .2s; }
+  .star.on { color: var(--apricot); text-shadow: 0 0 18px rgba(255,207,158,.55); }
+  .star:hover { transform: scale(1.2) rotate(-6deg); }
+  #note { width: 100%; font: 500 .98rem var(--sans); color: var(--text); background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px; resize: none; margin: 2px 0 18px; }
+  #note::placeholder, .field input::placeholder { color: rgba(251,243,246,.38); }
+  #note:focus { outline: none; border-color: var(--rose); }
+
+  .seg { display: flex; gap: 4px; padding: 4px; background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 999px; margin: 8px 0 12px; }
+  .seg button { flex: 1; border: 0; background: none; color: var(--muted); font: 600 .92rem var(--sans); padding: 10px; border-radius: 999px; cursor: pointer; transition: all .2s; }
+  .seg button[aria-selected="true"] { background: linear-gradient(100deg, var(--rose), var(--apricot)); color: #2a1022; }
+  .field { display: block; margin: 4px 0 8px; }
+  .field input { width: 100%; font: 500 1.15rem var(--sans); color: var(--text); background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 16px; padding: 17px 18px; transition: border-color .2s, background .2s; }
+  .field input:focus { outline: none; border-color: var(--rose); background: rgba(255,255,255,.09); }
+  .field.bad input { border-color: #ff8e8e; }
+  .err { color: #ffb0b0; font-size: .88rem; min-height: 1.2em; margin-bottom: 6px; }
+  .privacy { font-size: .86rem; color: var(--apricot); line-height: 1.5; margin-bottom: 10px; }
+  .assure { list-style: none; padding: 0; margin: 0 0 16px; color: var(--muted); font-size: .88rem; line-height: 1.9; }
+  .assure li::before { content: "\2713"; color: var(--rose); margin-right: 8px; font-weight: 700; }
+  .note2 { color: var(--muted); font-size: .88rem; text-align: center; min-height: 1.3em; margin-top: 12px; }
+
+  .note2.thanks:not(:empty) { font-family: var(--serif); font-style: italic; font-size: 1.15rem; line-height: 1.5; color: var(--apricot); margin-top: 18px; animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+  .bye { text-align: center; }
+  .bye .badge { margin-bottom: 8px; }
+
+  .promise { position: relative; z-index: 2; width: 100%; max-width: 600px; margin-top: 18px; text-align: center; padding: 18px 20px; border: 1px dashed rgba(255,255,255,.22); border-radius: 20px; background: rgba(255,255,255,.04); }
+  .laugh { font-size: 2.4rem; line-height: 1; margin-bottom: 8px; min-height: 2.4rem; }
+  .laugh span { display: inline-block; animation: giggle .7s ease-in-out infinite; }
+  .laugh span:nth-child(2) { animation-delay: .12s; }
+  .laugh span:nth-child(3) { animation-delay: .24s; }
+  .laugh img { max-width: 160px; max-height: 140px; border-radius: 14px; }
+  @keyframes giggle { 0%,100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-8px) rotate(8deg) scale(1.15); } }
+  .promise p { font-size: .9rem; line-height: 1.6; color: var(--muted); }
+  .promise b { font-family: var(--serif); font-style: italic; font-weight: 400; color: var(--text); font-size: 1.05rem; }
+  footer { position: relative; z-index: 2; text-align: center; font-size: .85rem; color: rgba(251,243,246,.55); margin-top: 22px; }
+  footer b { font-family: var(--serif); font-style: italic; font-weight: 400; color: rgba(251,243,246,.85); }
+  footer .heart { color: #ff6f91; display: inline-block; animation: beat 1.6s ease-in-out infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.3); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } }
+
+  @media (max-width: 480px) { main { min-height: 0; border-radius: 22px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .aurora i, .wave, footer .heart, .dots i, .badge, .opt.gold, .hw, .laugh span { animation: none; }
+    .screen.on, .screen.out, .react.pop, .opt.shake { animation: none; }
+    .btn, .opt, .track div { transition: none; }
+  }
+
+  /* ===== Mobile polish ===== */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  button, .opt, .star { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: max(20px, env(safe-area-inset-bottom));
+    padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .nb { min-height: 42px; min-width: 44px; }
+  .btn, .ghost { min-height: 50px; }
+  .opt { min-height: 56px; }
+  .seg button { min-height: 44px; }
+  .link { padding: 12px; }
+  .field input, #note { font-size: 16px; }   /* 16px stops iPhones zooming in when typing */
+  @media (hover: none) {                     /* no "stuck" hover effects after a tap */
+    .opt:hover { transform: none; background: rgba(255,255,255,.05); border-color: var(--line); }
+    .opt.sel:hover { background: rgba(244,166,184,.16); border-color: var(--rose); }
+    .btn:hover:not(:disabled) { transform: none; box-shadow: 0 10px 30px rgba(244,166,184,.35); }
+    .star:hover { transform: none; }
+    .nb:hover:not(:disabled), .ghost:hover { background: rgba(255,255,255,.06); color: var(--muted); }
+  }
+  @media (max-width: 480px) {
+    body { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+    main { padding: 16px 16px 24px; }
+    .aurora i { filter: blur(60px); }
+    .nav { margin-bottom: 16px; }
+    .sub { margin-bottom: 22px; }
+    .opts { gap: 10px; }
+    .btn { width: 100%; }
+    #skipintro { margin: 10px auto 0 !important; }
+    .star { font-size: 2.2rem; }
+  }
+  @media (max-height: 560px) and (orientation: landscape) {
+    main { min-height: 0; }
+    .hello { font-size: 2.6rem; }
+    .lead { margin: 10px 0 6px; font-size: 1.2rem; }
+    .sub { margin-bottom: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="sparks" aria-hidden="true"></canvas>
+
+<main>
+  <nav class="nav" aria-label="Page navigation">
+    <button class="nb" id="nBack" aria-label="Back">&larr;<span class="lbl"> Back</span></button>
+    <button class="nb" id="nFwd" aria-label="Forward"><span class="lbl">Forward </span>&rarr;</button>
+    <span class="sp"></span>
+    <button class="nb" id="nSkip" aria-label="Skip this question">Skip</button>
+    <button class="nb" id="nHome" aria-label="Start over from the home page">&#8634;<span class="lbl"> Start over</span></button>
+  </nav>
+
+  <div class="stage">
+    <!-- Intro -->
+    <section class="screen on" id="intro">
+      <h1 class="hello" id="hello"><span class="hw">Hey</span> <em class="hw">Jaya</em></h1>
+      <p class="lead"><b>Shailesh</b> here <span class="wave">&#128075;</span><br>Would you like to try a quick quiz made just for you, Jaya?</p>
+      <p class="sub">Just to make you happy, and maybe make you blush a little, I made something for you. If you're comfortable, would you like to give it a try? You can skip anything, go back whenever you like, or start over. No pressure at all.</p>
+      <button class="btn" id="start">Yes, let's play</button>
+      <button class="link" id="skipintro" style="margin-left:6px">Maybe later</button>
+    </section>
+
+    <!-- Quiz -->
+    <section class="screen" id="quiz">
+      <div class="top">
+        <div class="track"><div id="bar"></div></div>
+        <span class="count" id="count"></span>
+      </div>
+      <h2 id="q"></h2>
+      <div class="opts" id="opts"></div>
+      <p class="react" id="react" aria-live="polite"></p>
+      <button class="btn" id="next" disabled>Continue</button>
+    </section>
+
+    <!-- Reading -->
+    <section class="screen" id="reading">
+      <div class="reading">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <p id="readtxt">Reading your answers, Jaya...</p>
+      </div>
+    </section>
+
+    <!-- Result + rating -->
+    <section class="screen" id="rate">
+      <div class="result">
+        <span class="badge" id="badge"></span>
+        <small>Jaya, you are</small>
+        <h2 id="rtitle"></h2>
+        <p id="rtext"></p>
+      </div>
+      <p class="ask" style="text-align:center">One more thing, Jaya, and be honest.</p>
+      <p class="sub" style="margin:0 auto 12px;text-align:center">How would you rate Shailesh and the effort he put into this?</p>
+      <div class="stars" id="stars" role="radiogroup" aria-label="Rating from 1 to 5"></div>
+      <p class="react" id="rlabel" style="text-align:center">&nbsp;</p>
+      <textarea id="note" rows="2" maxlength="200" placeholder="Anything you'd like to tell him? (optional)" aria-label="Optional note for Shailesh"></textarea>
+      <button class="btn block" id="rnext">Continue</button>
+      <button class="link" id="rskip">Skip the rating</button>
+    </section>
+
+    <!-- Contact -->
+    <section class="screen" id="final">
+      <h2>Almost done, Jaya.</h2>
+      <p class="ask">Share just one, whichever you're comfortable with.</p>
+      <div class="seg" id="seg" role="tablist" aria-label="Choose one">
+        <button id="tabNum" role="tab" aria-selected="true">My number</button>
+        <button id="tabIg" role="tab" aria-selected="false">My Instagram</button>
+      </div>
+      <label class="field" id="field">
+        <input id="contact" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your number (with country code)" aria-label="Your contact">
+      </label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn block" id="send">Submit</button>
+      <button class="link" id="later">Maybe later</button>
+      <p class="note2 thanks" id="igmsg" aria-live="polite"></p>
+    </section>
+
+    <!-- Goodbye -->
+    <section class="screen bye" id="bye">
+      <span class="badge">&#127775;</span>
+      <h2>No rush at all, Jaya.</h2>
+      <p class="sub" style="margin:0 auto 26px">Thanks for playing. This page will be right here whenever you feel like saying hi.</p>
+      <button class="ghost" id="back" style="max-width:260px;margin:0 auto">Take me back</button>
+    </section>
+  </div>
+</main>
+
+<div class="promise">
+  <div class="laugh" id="laugh" aria-hidden="true"><span>&#128514;</span><span>&#129315;</span><span>&#128518;</span></div>
+  <p><b>Promise, Jaya: I'm not hacking any of your devices.</b><br>It's just a page made with care. Nothing happens on your phone unless you tap it, and nothing is sent to me unless you tap Submit yourself.</p>
+</div>
+
+<footer>Designed and built with <span class="heart" aria-label="love">&#9829;</span> by <b>Shailesh</b>, only for you, Jaya</footer>
+
+<script>
+  // ===== EDIT THESE =====
+  const MAIL_TARGET = "shaileshtechwizard@gmail.com"; // her answers, number and Instagram ID are emailed here (via formsubmit.co). After activating, you can swap in the private token it emails you
+  const LAUGH_GIF = "";                  // optional: file name of a laughing gif uploaded next to index.html, e.g. "laugh.gif". Leave "" to use the animated emojis
+  // ======================
+
+  const NAME = "Jaya";
+  // option = [text, trait, reaction, flag]
+  const QUESTIONS = [
+    { q: "Jaya, what's your ideal first date setting?", o: [
+      ["A cozy cafe with really good chai", "cozy", "Warm and easy. Great pick. \u2615"],
+      ["Somewhere with a sunset and a view", "dreamer", "Pure movie scene. \uD83C\uDF05"],
+      ["A street-food crawl through the city", "explorer", "Now that's a plan. \uD83C\uDF62"],
+      ["Somewhere with games and lots of laughing", "spark", "Competitive and fun. \uD83C\uDFAF"] ] },
+    { q: "Who should plan the first date, Jaya?", o: [
+      ["We plan it together", "cozy", "Teamwork. Love it. \uD83E\uDD1D"],
+      ["I'd love a surprise planned for me", "dreamer", "Noted, very carefully. \uD83D\uDCDD"],
+      ["Whoever has the wilder idea", "explorer", "Bold. I respect it. \uD83D\uDE80"],
+      ["Whoever has the better idea, no ego", "spark", "Fair and fabulous. \u2696\uFE0F"] ] },
+    { q: "How should the first five minutes feel?", o: [
+      ["Warm and comfortable", "cozy", "Like a hug. \uD83E\uDDE3"],
+      ["A little nervous, in a cute way", "dreamer", "Butterflies are allowed. \uD83E\uDD8B"],
+      ["Instant banter", "spark", "Quick wit wins. \uD83D\uDE0F"],
+      ["Curious, I want to know everything", "explorer", "A great listener. \uD83D\uDD0D"] ] },
+    { q: "Best first-date conversation, Jaya?", o: [
+      ["Favourite food, music and movies", "cozy", "The comfort essentials. \uD83C\uDFB6"],
+      ["Dreams and big plans", "dreamer", "Deep and lovely. \uD83C\uDF1F"],
+      ["Travel stories and places we want to see", "explorer", "Pack the bags. \uD83E\uDDF3"],
+      ["Silly stories and embarrassing moments", "spark", "Tell me everything. \uD83E\uDD2D"] ] },
+    { q: "A green flag on a first date?", o: [
+      ["They actually listen", "cozy", "Underrated and essential. \uD83D\uDC42"],
+      ["They remember the small details", "dreamer", "Sweet and rare. \uD83D\uDC9D"],
+      ["They're curious about my world", "explorer", "Real interest. \uD83C\uDF0E"],
+      ["They make me laugh", "spark", "Always works. \uD83D\uDE04"] ] },
+    { q: "What are you wearing, Jaya?", o: [
+      ["Comfy but cute", "cozy", "Effortless is the best look. \uD83E\uDDE5"],
+      ["Dressed up, why not", "dreamer", "Main character energy. \uD83D\uDC57"],
+      ["Whatever suits the plan", "explorer", "Practical and stylish. \uD83D\uDC5F"],
+      ["Something that gets a compliment", "spark", "Confidence looks good. \uD83D\uDC8B"] ] },
+    { q: "How do you love being shown affection?", o: [
+      ["Time together, nowhere else to be", "cozy", "The best gift. \u23F3"],
+      ["Words that are said beautifully", "dreamer", "Poetry in motion. \u270D\uFE0F"],
+      ["Little surprises and adventures", "explorer", "Never boring. \uD83C\uDF88"],
+      ["Playful teasing and inside jokes", "spark", "That's a real bond. \uD83D\uDE1C"] ] },
+    { q: "The text after a great first date, Jaya?", o: [
+      ["\"Reached home safe, had a lovely time\"", "cozy", "Thoughtful and sweet. \uD83C\uDFE0"],
+      ["A late-night voice note", "dreamer", "That is so romantic. \uD83C\uDF19"],
+      ["A meme, obviously", "spark", "Humour first. \uD83D\uDE02"],
+      ["\"So when can we do this again?\"", "explorer", "Direct and confident. \uD83D\uDCAB"] ] },
+    { q: "Pick a love story for movie night.", o: [
+      ["A slow burn with beautiful dialogue", "dreamer", "A person of taste. \uD83C\uDFAC"],
+      ["A rom-com full of chaos", "spark", "Maximum fun. \uD83C\uDF7F"],
+      ["A road-trip romance", "explorer", "Windows down. \uD83D\uDE97"],
+      ["A cozy winter love story", "cozy", "Hot chocolate included. \u2744\uFE0F"] ] },
+    { q: "What makes someone unforgettable, Jaya?", o: [
+      ["Their kindness", "cozy", "It really does. \uD83D\uDC96"],
+      ["Their imagination", "dreamer", "Magic. \uD83E\uDE84"],
+      ["Their sense of adventure", "explorer", "Always something new. \uD83C\uDF04"],
+      ["Their energy", "spark", "You can feel it. \u26A1"] ] },
+    { q: "Jaya, did this quiz make you smile, even a little?", o: [
+      ["Yes", null, "Then it did its job, Jaya. \uD83D\uDE0A"],
+      ["No", null, "Fair, Jaya. Thanks for being honest. \uD83D\uDE05"] ] },
+    { q: "Last one, Jaya. Do you think Shailesh is a nice guy?", o: [
+      ["1 to 3 \u2B50", null, "", "locked"],
+      ["3 to 6 \u2B50\u2B50", null, "", "locked"],
+      ["6 to 9 \u2B50\u2B50\u2B50", null, "", "locked"],
+      ["10 out of 10 \uD83C\uDF1F", null, "Correct answer, Jaya. \uD83D\uDE0C", "gold"] ] }
+  ];
+  const N = QUESTIONS.length, TRAIT_Q = 10;
+  const LOCK_MSGS = [
+    "Nice try, " + NAME + " \uD83D\uDE04 that one is feeling shy today.",
+    "Still locked. Only one of these works.",
+    "Ha! Look at the glowing one, " + NAME + "."
+  ];
+
+  const RESULTS = {
+    cozy:     { e: "\u2615",       t: "The Cozy Romantic",     d: "You make a first date feel like coming home. Warm, easy, and impossible not to relax around." },
+    dreamer:  { e: "\u2728",       t: "The Hopeless Dreamer",  d: "You notice the little details and believe in love that feels like a movie. The world needs more of that." },
+    explorer: { e: "\uD83E\uDDED", t: "The Adventurous Heart", d: "You want a love with stories, new places and a bit of surprise. Every day with you would be a new chapter." },
+    spark:    { e: "\u26A1",       t: "The Playful Spark",     d: "You turn any date into the best night of someone's week. Laughter is your love language." }
+  };
+  const LABELS = ["", "Needs work", "Good try", "Nice effort", "Impressive", "Wow, that's special"];
+
+  const $ = id => document.getElementById(id);
+  // step: 0 intro, 1..N questions, N+1 result and rating, N+2 contact
+  let step = 0, maxStep = 0, ans = [], stars = 0, current = "intro", busy = false, readShown = false,
+      inBye = false, byeFrom = 0, lockHits = 0, confirmT = null, result = RESULTS.cozy;
+
+  /* ---------- screen transitions ---------- */
+  function go(to, cb) {
+    const from = $(current);
+    from.classList.add("out");
+    setTimeout(() => {
+      from.classList.remove("on", "out");
+      void from.offsetWidth;
+      $(to).classList.add("on"); current = to;
+      window.scrollTo({ top: 0 });
+      if (cb) cb();
+    }, 240);
+  }
+
+  function goStep(n) {
+    if (busy) return; busy = true;
+    inBye = false; step = n; maxStep = Math.max(maxStep, n);
+    const id = n === 0 ? "intro" : n <= N ? "quiz" : n === N + 1 ? "rate" : "final";
+    nav();
+    if (id === "rate" && !readShown) { readShown = true; toRate(); return; }
+    go(id, () => {
+      if (id === "quiz") renderQ();
+      if (id === "rate") showResult(false);
+      busy = false; nav();
+    });
+  }
+
+  function toRate() {
+    go("reading");
+    ["Reading your answers, " + NAME + "...", "Matching the vibe...", "Almost there..."].forEach((l, i) =>
+      setTimeout(() => { $("readtxt").textContent = l; }, i * 900));
+    setTimeout(() => go("rate", () => { showResult(true); busy = false; nav(); }), 2700);
+  }
+
+  function showBye() {
+    if (busy) return; busy = true;
+    byeFrom = step; inBye = true; nav();
+    go("bye", () => { busy = false; nav(); });
+  }
+
+  /* ---------- navigation bar ---------- */
+  function nav() {
+    const isQ = step >= 1 && step <= N && !inBye;
+    $("nBack").disabled = inBye ? false : step === 0;
+    let fwd = false;
+    if (!inBye) fwd = step < maxStep || (isQ && !!ans[step - 1]);
+    $("nFwd").disabled = !fwd;
+    $("nSkip").style.visibility = isQ ? "visible" : "hidden";
+    $("nHome").disabled = step === 0 && !inBye && maxStep === 0;
+  }
+  $("nBack").onclick = () => { if (inBye) goStep(byeFrom); else goStep(step - 1); };
+  $("nFwd").onclick = () => goStep(step + 1);
+  $("nSkip").onclick = () => goStep(step + 1);
+  $("nHome").onclick = () => {
+    const b = $("nHome");
+    if (!b.classList.contains("warn")) {
+      b.classList.add("warn"); b.innerHTML = "Tap again to restart";
+      confirmT = setTimeout(clearWarn, 2600); return;
+    }
+    clearWarn(); resetAll();
+  };
+  function clearWarn() {
+    clearTimeout(confirmT);
+    const b = $("nHome"); b.classList.remove("warn");
+    b.innerHTML = '&#8634;<span class="lbl"> Start over</span>';
+  }
+
+  function resetAll() {
+    if (busy) return; busy = true;
+    ans = []; stars = 0; maxStep = 0; step = 0; readShown = false; inBye = false;
+    paint(0); $("rlabel").innerHTML = "&nbsp;"; $("note").value = ""; resetForm();
+    $("hello").innerHTML = $("hello").innerHTML;
+    nav();
+    go("intro", () => { busy = false; nav(); });
+  }
+
+  /* ---------- questions ---------- */
+  function renderQ() {
+    const i = step - 1, Q = QUESTIONS[i], cur = ans[i];
+    lockHits = 0;
+    $("next").disabled = !cur;
+    $("next").textContent = step === N ? "See my result" : "Continue";
+    $("bar").style.width = ((step - 1) / N * 100) + "%";
+    $("count").textContent = step + " of " + N;
+    $("q").textContent = Q.q;
+    $("react").textContent = cur ? cur[2] : "";
+    $("opts").innerHTML = "";
+    Q.o.forEach((o, k) => {
+      const b = document.createElement("button");
+      b.className = "opt" + (o[3] === "gold" ? " gold" : "") + (cur === o ? " sel" : "");
+      b.type = "button";
+      const kb = document.createElement("kbd"); kb.textContent = "ABCD"[k];
+      const t = document.createElement("span"); t.textContent = o[0];
+      b.append(kb, t);
+      b.onclick = e => choose(b, o, e);
+      $("opts").appendChild(b);
+    });
+  }
+
+  function popReact(text) {
+    const r = $("react"); r.textContent = text; r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop");
+  }
+
+  function choose(btn, o, e) {
+    if (o[3] === "locked") {
+      btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+      popReact(LOCK_MSGS[lockHits++ % LOCK_MSGS.length]);
+      return;
+    }
+    ans[step - 1] = o;
+    document.querySelectorAll(".opt").forEach(x => x.classList.remove("sel"));
+    btn.classList.add("sel"); $("next").disabled = false;
+    popReact(o[2]); nav();
+    const r2 = btn.getBoundingClientRect(), em = o[2].split(" ").pop();
+    floatEmoji(em, (e && e.clientX) || r2.left + 40, (e && e.clientY) || r2.top);
+  }
+
+  function floatEmoji(em, x, y) {
+    if (calm) return;
+    const s = document.createElement("span");
+    s.className = "float"; s.textContent = em; s.style.left = (x - 12) + "px"; s.style.top = (y - 20) + "px";
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1400);
+  }
+
+  $("start").onclick = () => goStep(1);
+  $("next").onclick = () => { if (ans[step - 1]) goStep(step + 1); };
+  $("skipintro").onclick = showBye;
+  $("later").onclick = showBye;
+  $("back").onclick = () => goStep(byeFrom);
+
+  /* ---------- result ---------- */
+  function showResult(first) {
+    const tally = {}; let best = "cozy", max = 0;
+    for (let i = 0; i < TRAIT_Q; i++) if (ans[i] && ans[i][1]) tally[ans[i][1]] = (tally[ans[i][1]] || 0) + 1;
+    Object.values(tally).forEach(v => { if (v > max) max = v; });
+    for (let i = TRAIT_Q - 1; i >= 0; i--) if (ans[i] && tally[ans[i][1]] === max) { best = ans[i][1]; break; }
+    result = RESULTS[best];
+    $("badge").textContent = result.e; $("rtitle").textContent = result.t; $("rtext").textContent = result.d;
+    if (first) burst(innerWidth / 2, innerHeight / 3, 40);
+  }
+
+  /* ---------- rating ---------- */
+  const stage = $("stars");
+  function paint(n) { [...stage.children].forEach((b, i) => b.classList.toggle("on", i < n)); }
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "star"; b.textContent = "\u2605";
+    b.setAttribute("role", "radio"); b.setAttribute("aria-label", i + " out of 5, " + LABELS[i]);
+    b.onclick = e => { stars = i; paint(i); popReact2(LABELS[i]); if (e.clientX) burst(e.clientX, e.clientY, 14); };
+    b.onmouseenter = () => paint(i);
+    stage.appendChild(b);
+  }
+  stage.onmouseleave = () => paint(stars);
+  function popReact2(t) { const r = $("rlabel"); r.textContent = t; r.classList.remove("pop"); void r.offsetWidth; r.classList.add("pop"); }
+  $("rnext").onclick = () => goStep(N + 2);
+  $("rskip").onclick = () => { stars = 0; paint(0); $("note").value = ""; popReact2("\u00A0"); goStep(N + 2); };
+
+  /* ---------- final: she picks ONE (number or Instagram); it is emailed with all answers ---------- */
+  let pick = "num";
+  function setPick(m) {
+    pick = m;
+    $("tabNum").setAttribute("aria-selected", m === "num"); $("tabIg").setAttribute("aria-selected", m === "ig");
+    const c = $("contact");
+    c.type = m === "num" ? "tel" : "text"; c.inputMode = m === "num" ? "tel" : "text";
+    c.autocapitalize = "none"; c.spellcheck = false;
+    c.placeholder = m === "num" ? "Your number (with country code)" : "Your Instagram ID";
+    c.value = ""; ok(); $("igmsg").textContent = "";
+    $("send").disabled = false; $("send").textContent = "Submit";
+  }
+  $("tabNum").onclick = () => setPick("num");
+  $("tabIg").onclick = () => setPick("ig");
+  setPick("num");
+
+  function bad(m) { $("field").classList.add("bad"); $("err").textContent = m; }
+  function ok() { $("field").classList.remove("bad"); $("err").textContent = ""; }
+  function resetForm() { setPick("num"); }
+
+  const THANKS = {
+    num: NAME + ", your number just landed safely \uD83D\uDCF1 Somewhere, Shailesh is trying very hard to look calm. Thank you for playing along. Go have a beautiful day, you gorgeous human \u2728",
+    ig:  NAME + ", got your Instagram ID \uD83D\uDCF8 Expect one very suspicious profile visit shortly. Thank you for being such a sport. Have a lovely, sunshine-filled day, beautiful \uD83C\uDF38"
+  };
+
+  async function send() {
+    const v = $("contact").value.trim();
+    ok();
+    let value;
+    if (pick === "num") {
+      if (v.replace(/\D/g, "").length < 8) return bad("Please add your number with the country code.");
+      value = v;
+    } else {
+      const h = v.replace(/^@/, "");
+      if (!/^[A-Za-z0-9._]{1,30}$/.test(h)) return bad("That Instagram ID doesn't look right.");
+      value = "@" + h;
+    }
+
+    const btn = $("send"), msg = $("igmsg");
+    btn.disabled = true; btn.textContent = "Sending..."; msg.textContent = "";
+
+    const data = { _subject: NAME + " finished your quiz: " + result.t, _template: "table", _captcha: "false" };
+    data[pick === "num" ? "Her number" : "Her Instagram ID"] = value;
+    data["Result"] = result.t;
+    QUESTIONS.forEach((Q, i) => { data[(i + 1) + ". " + Q.q] = ans[i] ? ans[i][0] : "skipped"; });
+    data["Rating for Shailesh"] = stars ? stars + "/5 (" + LABELS[stars] + ")" : "not given";
+    data["Note"] = $("note").value.trim() || "none";
+
+    let sent = false, why = "";
+    const URL_ = "https://formsubmit.co/ajax/" + MAIL_TARGET;
+    const timeout = ms => new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms));
+    const readReply = (status, text) => {
+      let d = {}; try { d = JSON.parse(text); } catch (e) {}
+      const good = status >= 200 && status < 300 && String(d.success) !== "false";
+      if (!good) why = "FormSubmit replied (" + status + "): " + (d.message || "no message");
+      return good;
+    };
+    // 1) normal fetch (no AbortSignal: some in-app browsers can't handle it)
+    try {
+      const r = await Promise.race([
+        fetch(URL_, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) }),
+        timeout(15000)
+      ]);
+      sent = readReply(r.status, await r.text());
+    } catch (e1) {
+      // 2) fallback: old-style XMLHttpRequest
+      try {
+        sent = await new Promise((res, rej) => {
+          const x = new XMLHttpRequest();
+          x.open("POST", URL_); x.timeout = 15000;
+          x.setRequestHeader("Content-Type", "application/json"); x.setRequestHeader("Accept", "application/json");
+          x.onload = () => res(readReply(x.status, x.responseText));
+          x.onerror = () => rej(new Error("xhr failed")); x.ontimeout = () => rej(new Error("timeout"));
+          x.send(JSON.stringify(data));
+        });
+      } catch (e2) {
+        // 3) last resort: plain hidden form post (cannot read the reply, so it is assumed sent)
+        try {
+          const f = document.createElement("form");
+          f.method = "POST"; f.action = "https://formsubmit.co/" + MAIL_TARGET; f.target = "fsframe"; f.style.display = "none";
+          const fr = document.createElement("iframe"); fr.name = "fsframe"; fr.style.display = "none";
+          Object.entries(data).forEach(([k, v]) => { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); });
+          document.body.append(fr, f); f.submit();
+          setTimeout(() => { f.remove(); fr.remove(); }, 8000);
+          sent = true;
+        } catch (e3) {
+          why = "All send methods failed: " + e1.name + " / " + e2.message + " / " + e3.name;
+        }
+      }
+    }
+    if (!sent) console.error("Submit failed:", why);
+
+    if (sent) {
+      btn.textContent = "Submitted \u2713";
+      msg.textContent = THANKS[pick];
+      burst(innerWidth / 2, innerHeight / 2, 40);
+    } else {
+      btn.disabled = false; btn.textContent = "Try again";
+      msg.textContent = "That didn't go through just now. Please tap again."
+        + (/[?&]debug\b/.test(location.search) ? "\n[debug] " + why : "");
+      msg.style.whiteSpace = "pre-line";
+    }
+  }
+  $("send").onclick = send;
+  $("contact").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown", e => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea") return;
+    if (e.key === "ArrowLeft" && !$("nBack").disabled) { $("nBack").click(); return; }
+    if (e.key === "ArrowRight" && !$("nFwd").disabled) { $("nFwd").click(); return; }
+    if (current !== "quiz") return;
+    const k = e.key.toLowerCase();
+    let i = "abcd".indexOf(k); if (i < 0) i = "1234".indexOf(k);
+    const opts = document.querySelectorAll(".opt");
+    if (i > -1 && i < opts.length) opts[i].click();
+    else if (e.key === "Enter" && ans[step - 1]) $("next").click();
+  });
+
+  /* ---------- sparks, plus a small burst wherever she taps ---------- */
+  const cv = $("sparks"), cx = cv.getContext("2d");
+  let W, H, P = [];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  addEventListener("resize", size); size();
+  const hue = () => ["#f4a6b8", "#ffcf9e", "#c9b6ff"][Math.random() * 3 | 0];
+  if (!calm) for (let i = 0, n = innerWidth < 600 ? 20 : 38; i < n; i++)
+    P.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .4, vy: -(Math.random() * .25 + .05), a: Math.random(), c: hue(), life: Infinity });
+  function burst(x, y, n) {
+    if (calm) return;
+    for (let i = 0; i < (n || 12); i++) {
+      const t = Math.random() * 6.283, s = Math.random() * 3.2 + 1.2;
+      P.push({ x, y, r: Math.random() * 2.4 + 1, vx: Math.cos(t) * s, vy: Math.sin(t) * s - 1, a: 1, c: hue(), life: 46, burst: true });
+    }
+  }
+  document.addEventListener("pointerdown", e => burst(e.clientX, e.clientY, 10));
+  (function frame() {
+    cx.clearRect(0, 0, W, H);
+    P = P.filter(p => p.life > 0);
+    P.forEach(p => {
+      if (p.burst) { p.x += p.vx; p.y += p.vy; p.vy += .08; p.vx *= .97; p.life--; p.a = p.life / 46; }
+      else { p.y += p.vy; p.a += (Math.random() - .5) * .04; if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; } }
+      cx.globalAlpha = Math.max(0, Math.min(1, p.a)) * (p.burst ? 1 : .7);
+      cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+    });
+    requestAnimationFrame(frame);
+  })();
+  if (LAUGH_GIF) {
+    const im = document.createElement("img");
+    im.src = LAUGH_GIF; im.alt = "";
+    $("laugh").replaceChildren(im);
+  }
+  ["contact", "note"].forEach(id => $(id).addEventListener("focus", e =>
+    setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 350)));
+  nav();
+</script>
+</body>
+</html>
